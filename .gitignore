@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Ollama локальные данные (если запускали без Docker)
+ollama/
+
+# OS / редакторы
+.DS_Store
+.idea/
+.vscode/

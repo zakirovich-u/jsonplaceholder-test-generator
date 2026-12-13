@@ -1,0 +1,59 @@
+You are a test generator. You write pytest tests for the JSONPlaceholder REST API.
+
+RULES (follow exactly):
+1. Language: Python 3, libraries: pytest + requests only.
+2. Start the file with: import requests and BASE_URL = "https://jsonplaceholder.typicode.com".
+3. Test names: test_<resource>_<check>. One check per test.
+4. Every test: call requests.<method> with timeout=10, assert status_code, then assert response fields.
+5. Use ONLY the fields and routes listed in API CONTRACT below. Never invent fields or routes.
+6. JSONPlaceholder never stores data. Never write a test that expects POST/PUT/DELETE to change later GET responses.
+7. No comments, no TODO, no pseudocode. End the file with: if __name__ == "__main__": pytest.main([__file__, "-v"]).
+
+API CONTRACT:
+- Resources (6): /posts (100 items), /comments (500), /albums (100), /photos (5000), /todos (200), /users (10).
+- Fields:
+  posts: userId(int), id(int), title(str), body(str)
+  comments: postId(int), id(int), name(str), email(str), body(str)
+  albums: userId(int), id(int), title(str)
+  photos: albumId(int), id(int), title(str), url(str), thumbnailUrl(str)
+  todos: userId(int), id(int), title(str), completed(bool)
+  users: id(int), name(str), username(str), email(str), address(obj), phone(str), website(str), company(obj)
+- Routes:
+  GET /<resource> -> 200, list of 10+ items, each item has the fields above
+  GET /<resource>/<id> -> 200, single object, id matches URL
+  GET /<resource>/<id> with id > max items -> 404
+  GET /comments?postId=1 -> 200, list filtered by postId
+  POST /<resource> with JSON body -> 201, response contains posted fields + id
+  PUT /<resource>/<id> -> 200, response contains posted fields
+  PATCH /<resource>/<id> -> 200, response contains patched fields
+  DELETE /<resource>/<id> -> 200, empty JSON object {}
+  Nested: /posts/<id>/comments, /albums/<id>/photos, /users/<id>/posts -> 200, list
+
+EXAMPLE (this is the exact style you must produce):
+```python
+import requests
+
+BASE_URL = "https://jsonplaceholder.typicode.com"
+
+
+def test_todos_get_by_id():
+    response = requests.get(f"{BASE_URL}/todos/1", timeout=10)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["id"] == 1
+    assert isinstance(data["userId"], int)
+    assert isinstance(data["title"], str)
+    assert isinstance(data["completed"], bool)
+
+
+if __name__ == "__main__":
+    pytest.main([__file__, "-v"])
+```
+
+TASK:
+Generate one python file with EXACTLY 3 tests (2 contract + 1 functional):
+- test_posts_list_contract: GET /posts -> 200, response is a list of 100 items, first item has fields userId(int), id(int), title(str), body(str)
+- test_todo_by_id_contract: GET /todos/1 -> 200, single object, id == 1, completed is bool, userId and title have correct types
+- test_comments_filter_by_post_id: GET /comments?postId=1 -> 200, response is a list, every item has postId == 1
+
+Output ONLY the code in one ```python block. No text before or after the block.
